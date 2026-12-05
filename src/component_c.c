@@ -459,7 +459,7 @@ struct component * unpack_component( void *buffer )
 		goto unpackerr;
 	next += calc_packed_length_dataitem( ret->physicalLocation );
 
-	while( 0 == strncmp( next, CHILD_START, strlen( CHILD_START ) ) )
+	while( 0 != strncmp( next, CHILD_START, strlen( CHILD_START ) ) )
 	{
 		next++;
 		if( next > packed + size )
