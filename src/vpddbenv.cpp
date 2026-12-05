@@ -322,10 +322,14 @@ FETCH_NEW_FAILED:
 		ostringstream message;
 
 		string sql = "SELECT " + DATA + " FROM " + TABLE_NAME + " WHERE " +
-				ID + "='" + System::ID + "';";
+				ID + "=?";
 		rc = SQLITE3_PREPARE( mpVpdDb, sql.c_str( ), sql.length( ) + 1,
 					&pstmt, &out );
 		if( rc != SQLITE_OK )
+			goto FETCH_SYS_ERR;
+		rc = sqlite3_bind_text(pstmt, 1, System::ID.c_str(),
+                                      System::ID.length(), SQLITE_STATIC);
+		if ( rc != SQLITE_OK )
 			goto FETCH_SYS_ERR;
 
 		rc = sqlite3_step( pstmt );
