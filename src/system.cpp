@@ -507,7 +507,7 @@ namespace lsvpd
 					delete ( d );
 					goto lderror;
 				}
-				mDeviceSpecific.push_back( d );
+				mUserData.push_back( d );
 				item = string( (char*)next );
 
 			}
