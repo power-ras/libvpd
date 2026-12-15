@@ -26,6 +26,7 @@
 #include <string>
 #include <vector>
 #include <iostream>
+#include <cstddef>
 
 #include <libvpd-2/Source.hpp>
 
@@ -99,8 +100,11 @@ namespace lsvpd
 			 * @param data
 			 *   The buffer holding the DataItem
 			 */
-			DataItem( const void * data ) : packedLength( 0 ), prefLevelUsed(0)
-			{ unpack( data ); }
+			DataItem( const void * data, size_t size ) :
+				packedLength( 0 ), prefLevelUsed(0)
+			{
+				unpack( data, size );
+			}
 			DataItem( const DataItem& copyMe );
 
 			~DataItem( );
@@ -148,7 +152,7 @@ namespace lsvpd
 			 * @param data
 			 *   The buffer to be unpacked.
 			 */
-			void unpack( const void * data );
+			void unpack( const void * data, size_t size );
 
 			int getNumSources() const;
 			Source * getSource(int i) const;

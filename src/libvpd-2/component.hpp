@@ -26,6 +26,7 @@
 #include <string>
 #include <vector>
 #include <iostream>
+#include <cstddef>
 
 #include <libvpd-2/dataitem.hpp>
 
@@ -420,7 +421,7 @@ namespace lsvpd
 			 * @param packedData
 			 *   Buffer that contains Component information
 			 */
-			Component( const void* packedData );
+			Component( const void* packedData, size_t packedSize );
 
 			~Component( );
 
@@ -492,7 +493,7 @@ namespace lsvpd
 			 * @param packed
 			 *   The buffer holding a packed Component
 			 */
-			void unpack( const void* packed );
+			void unpack( const void* packed, size_t packedSize );
 
 			/**
 			 * This method takes a char ** and creates a buffer sized

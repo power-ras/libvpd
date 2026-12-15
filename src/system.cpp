@@ -77,7 +77,7 @@ namespace lsvpd
 		mKeywordVersion.humanName = "Version of Keywords";
 		mLocationCode.ac = "YL";
 		mLocationCode.humanName = "Location Code";
-		mArch = "";
+		mArch = DataItem();
 		mCPUCount = 1;
 
 		mDeviceSpecific = vector<DataItem*>( );
@@ -86,9 +86,9 @@ namespace lsvpd
 		mLeaves = vector<Component*>( );
 	}
 
-	System::System( const void* packedData )
+	System::System( const void* packedData, size_t packedSize )
 	{
-		unpack( packedData );
+		unpack( packedData, packedSize );
 		mIdNode.setValue( ID, 100, __FILE__, __LINE__ );
 		mLeaves = vector<Component*>( );
 	}
@@ -299,12 +299,14 @@ namespace lsvpd
 	 * size claims that we have, then we have a corrupt buffer and we will
 	 * throw an exception.
 	 */
-	void System::unpack( const void* payload )
+	void System::unpack( const void* payload, size_t packedSize )
 	{
 		u32 size = 0, netOrder;
 		char* packed = (char*) payload;
 		char* next = packed;;
 		string item;
+		char* fieldEnd;
+		char* bufferEnd;
 
 		if( payload == NULL )
 		{
@@ -314,9 +316,20 @@ namespace lsvpd
 			return;
 		}
 
+		bufferEnd = packed + packedSize;
+
+		if( packedSize < 2 * sizeof( u32 ) )
+		{
+			goto lderror;
+		}
+
 		// Load the size of the payload. (It is packed in network order)
 		memcpy( &netOrder, next, sizeof( u32 ) );
 		size = ntohl( netOrder );
+		if( size != packedSize )
+		{
+			goto lderror;
+		}
 		next += sizeof( u32 );
 
 		memcpy( &netOrder, next, sizeof( u32 ) );
@@ -326,109 +339,109 @@ namespace lsvpd
 		mChildren = vector<string>( );
 		mDeviceSpecific = vector<DataItem*>( );
 
-		mIdNode = DataItem( next );
+		mIdNode = DataItem( next, packedSize - (next - packed) );
 		next += mIdNode.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mArch = DataItem( next );
+		mArch = DataItem( next, packedSize - (next - packed) );
 		next += mArch.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		deviceTreeNode = DataItem( next );
+		deviceTreeNode = DataItem( next, packedSize - (next - packed) );
 		next += deviceTreeNode.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mDescription = DataItem( next );
+		mDescription = DataItem( next, packedSize - (next - packed) );
 		next += mDescription.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mBrand = DataItem( next );
+		mBrand = DataItem( next, packedSize - (next - packed) );
 		next += mBrand.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mNodeName = DataItem( next );
+		mNodeName = DataItem( next, packedSize - (next - packed) );
 		next += mNodeName.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mOS = DataItem( next );
+		mOS = DataItem( next, packedSize - (next - packed) );
 		next += mOS.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mProcessorID = DataItem( next );
+		mProcessorID = DataItem( next, packedSize - (next - packed) );
 		next += mProcessorID.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mMachineType = DataItem( next );
+		mMachineType = DataItem( next, packedSize - (next - packed) );
 		next += mMachineType.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mMachineModel = DataItem( next );
+		mMachineModel = DataItem( next, packedSize - (next - packed) );
 		next += mMachineModel.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mFeatureCode = DataItem( next );
+		mFeatureCode = DataItem( next, packedSize - (next - packed) );
 		next += mFeatureCode.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mFlagField = DataItem( next );
+		mFlagField = DataItem( next, packedSize - (next - packed) );
 		next += mFlagField.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mRecordType = DataItem( next );
+		mRecordType = DataItem( next, packedSize - (next - packed) );
 		next += mRecordType.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mSerialNum1 = DataItem( next );
+		mSerialNum1 = DataItem( next, packedSize - (next - packed) );
 		next += mSerialNum1.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mSerialNum2 = DataItem( next );
+		mSerialNum2 = DataItem( next, packedSize - (next - packed) );
 		next += mSerialNum2.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mSUID = DataItem( next );
+		mSUID = DataItem( next, packedSize - (next - packed) );
 		next += mSUID.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mKeywordVersion = DataItem( next );
+		mKeywordVersion = DataItem( next, packedSize - (next - packed) );
 		next += mKeywordVersion.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderror;
 		}
-		mLocationCode = DataItem( next );
+		mLocationCode = DataItem( next, packedSize - (next - packed) );
 		next += mLocationCode.getPackedLength( );
 		if( next > packed + size )
 		{
@@ -437,81 +450,156 @@ namespace lsvpd
 
 		// Now onto the vectors, these should go much the same way that the packing
 		// did.
-		if( next == CHILD_START )
+
+		if( next == bufferEnd )
 		{
-			next += CHILD_START.length( ) + 1;
-			if( next > packed + size )
+			return;
+		}
+
+		fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+		if( fieldEnd == NULL )
+		{
+			goto lderror;
+		}
+		item.assign( next, fieldEnd - next );
+
+		if( item == CHILD_START )
+		{
+			next = fieldEnd + 1;
+			if( next >= bufferEnd )
 			{
 				goto lderror;
 			}
-			item = string( (char*)next );
+
+			fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+			if( fieldEnd == NULL )
+			{
+				goto lderror;
+			}
+			item.assign( next, fieldEnd - next );
+
 			while( CHILD_END != item )
 			{
 				if( item != string( "" ) )
 				{
-					string child = string( (char*)next );
-					mChildren.push_back( child );
-					next += item.length( );
+					mChildren.push_back( item );
 				}
-				next++;
-				item = string( (char*)next );
+
+				next = fieldEnd + 1;
+				if( next >= bufferEnd )
+				{
+					goto lderror;
+				}
+
+				fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+				if( fieldEnd == NULL )
+				{
+					goto lderror;
+				}
+				item.assign( next, fieldEnd - next );
 			}
-			next += CHILD_END.length( ) + 1;
+
+			next = fieldEnd + 1;
 		}
 
-		if( DEVICE_START == next )
+		if( next == bufferEnd )
 		{
-			next += DEVICE_START.length( ) + 1;
-			if( next > packed + size )
+			return;
+		}
+
+		fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+		if( fieldEnd == NULL )
+		{
+			goto lderror;
+		}
+		item.assign( next, fieldEnd - next );
+
+		if( item == DEVICE_START )
+		{
+			next = fieldEnd + 1;
+			if( next >= bufferEnd )
 			{
 				goto lderror;
 			}
-			item = string( (char*) next );
+
+			fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+			if( fieldEnd == NULL )
+			{
+				goto lderror;
+			}
+			item.assign( next, fieldEnd - next );
+
 			while( DEVICE_END != item )
 			{
-				DataItem* d = new DataItem( next );
-				if ( d == NULL ) {
-					VpdException ve( "Out of memory." );
-					throw ve;
-                                }
+				DataItem* d = new DataItem( next, bufferEnd - next );
 				next += d->getPackedLength( );
-				if( next > packed + size )
+				mDeviceSpecific.push_back( d );
+
+				if( next >= bufferEnd )
 				{
-					delete ( d );
 					goto lderror;
 				}
-				mDeviceSpecific.push_back( d );
-				item = string( (char*)next );
+
+				fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+				if( fieldEnd == NULL )
+				{
+					goto lderror;
+				}
+				item.assign( next, fieldEnd - next );
 			}
-			next += DEVICE_END.length( ) + 1;
+
+			next = fieldEnd + 1;
 		}
 
-		if( USER_START == next )
+		if( next == bufferEnd )
 		{
-			next += USER_START.length( ) + 1;
-			if( next > packed + size )
+			return;
+		}
+
+		fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+		if( fieldEnd == NULL )
+		{
+			goto lderror;
+		}
+		item.assign( next, fieldEnd - next );
+
+		if( item == USER_START )
+		{
+			next = fieldEnd + 1;
+			if( next >= bufferEnd )
 			{
 				goto lderror;
 			}
-			item = string( (char*) next );
+
+			fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+			if( fieldEnd == NULL )
+			{
+				goto lderror;
+			}
+			item.assign( next, fieldEnd - next );
+
 			while( USER_END != item )
 			{
-				DataItem* d = new DataItem( next );
-				if ( d == NULL ) {
-					VpdException ve( "Out of memory." );
-					throw ve;
-                                }
+				DataItem* d = new DataItem( next, bufferEnd - next );
 				next += d->getPackedLength( );
-				if( next > packed + size )
+				mUserData.push_back( d );
+
+				if( next >= bufferEnd )
 				{
-					delete ( d );
 					goto lderror;
 				}
-				mUserData.push_back( d );
-				item = string( (char*)next );
 
+				fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+				if( fieldEnd == NULL )
+				{
+					goto lderror;
+				}
+				item.assign( next, fieldEnd - next );
 			}
+
+			next = fieldEnd + 1;
 		}
+
 		return;
 
 lderror:

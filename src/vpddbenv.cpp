@@ -288,7 +288,7 @@ CON_ERR:
 
 		if( rc == SQLITE_ROW ) {
 			try {
-				ret = new Component( sqlite3_column_blob( pstmt, 0 ) );
+			ret = new Component( sqlite3_column_blob( pstmt, 0 ), sqlite3_column_bytes( pstmt, 0 ) );
 			}
 			catch (std::bad_alloc& ba) {
 				message << "SQLITE Error: call to new() failed " << endl;
@@ -338,7 +338,7 @@ FETCH_NEW_FAILED:
 
 		if( rc == SQLITE_ROW ) {
 			try {
-				ret = new System( sqlite3_column_blob( pstmt, 0 ) );
+				ret = new System( sqlite3_column_blob( pstmt, 0 ), sqlite3_column_bytes( pstmt, 0 ) );
 			}
 			catch (std::bad_alloc& ba) {
 				message << "SQLITE Error: call to new() failed " << endl;
