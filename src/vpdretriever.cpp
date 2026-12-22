@@ -37,6 +37,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+#include <set>
 
 using namespace std;
 
@@ -166,8 +167,16 @@ namespace lsvpd
 	System* VpdRetriever::getComponentTree( )
 	{
 		System *root = db->fetch( );
-		if (root)
-			buildSubTree( root );
+		if (root) {
+			try {
+				set<string> active;
+				buildSubTree( root, 0, active );
+			}
+			catch ( ... ) {
+				delete root;
+				throw;
+			}
+		}
 		else
 		{
 			Logger logger;
@@ -179,7 +188,8 @@ namespace lsvpd
 		return root;
 	}
 
-	void VpdRetriever::buildSubTree( System* root )
+	void VpdRetriever::buildSubTree( System* root, std::size_t depth,
+                                    std::set<std::string>& active )
 	{
 		Component* leaf;
 		const vector<string> children = root->getChildren( );
@@ -190,6 +200,19 @@ namespace lsvpd
 		for( i = children.begin( ); i != end; ++i )
 		{
 			const string next = *i;
+
+			if( depth >= 64 )
+			{
+				VpdException ve( "Maximum component tree depth exceeded." );
+				throw ve;
+			}
+
+			if( active.find( next ) != active.end( ) )
+			{
+				VpdException ve( "Cycle detected in component tree." );
+				throw ve;
+			}
+
 			leaf = db->fetch( next );
 			if( leaf == NULL )
 			{
@@ -198,12 +221,17 @@ namespace lsvpd
 				VpdException ve( "Failed to fetch requested item." );
 				throw ve;
 			}
-			buildSubTree( leaf );
+
 			root->addLeaf( leaf );
+
+			active.insert( next );
+			buildSubTree( leaf, depth + 1, active );
+			active.erase( next );
 		}
 	}
 
-	void VpdRetriever::buildSubTree( Component* root )
+	void VpdRetriever::buildSubTree( Component* root, std::size_t depth,
+                                    std::set<std::string>& active )
 	{
 		Component* leaf;
 		const vector<string> children = root->getChildren( );
@@ -214,6 +242,19 @@ namespace lsvpd
 		for( i = children.begin( ); i != end; ++i )
 		{
 			const string next = *i;
+
+			if( depth >= 64 )
+			{
+				VpdException ve( "Maximum component tree depth exceeded." );
+				throw ve;
+			}
+
+			if( active.find( next ) != active.end( ) )
+			{
+				VpdException ve( "Cycle detected in component tree." );
+				throw ve;
+			}
+
 			leaf = db->fetch( next );
 			if( leaf == NULL )
 			{
@@ -222,8 +263,12 @@ namespace lsvpd
 				VpdException ve( "Failed to fetch requested item." );
 				throw ve;
 			}
-			buildSubTree( leaf );
+
 			root->addLeaf( leaf );
+
+			active.insert( next );
+			buildSubTree( leaf, depth + 1, active );
+			active.erase( next );
 		}
 	}
 }

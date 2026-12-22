@@ -28,6 +28,9 @@
 #include <libvpd-2/system.hpp>
 #include <libvpd-2/vpddbenv.hpp>
 #include <libvpd-2/vpdexception.hpp>
+#include <cstddef>
+#include <set>
+#include <string>
 
 namespace lsvpd
 {
@@ -36,8 +39,10 @@ namespace lsvpd
 	{
 		private:
 			VpdDbEnv* db;
-			void buildSubTree( System* root );
-			void buildSubTree( Component* root );
+			void buildSubTree( System* root, std::size_t depth,
+							   std::set<std::string>& active );
+			void buildSubTree( Component* root, std::size_t depth,
+							   std::set<std::string>& active );
 
 		public:
 			static const string DEFAULT_DIR;

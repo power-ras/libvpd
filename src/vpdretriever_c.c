@@ -25,59 +25,89 @@
 #include <string.h>
 
 #include "libvpd-2/vpdretriever.h"
+#define MAX_COMPONENT_DEPTH 64
 
-static int build_component_sub( struct vpdretriever *dbenv, struct component *root )
+static int build_component_sub( struct vpdretriever *dbenv,
+                                struct component *root,
+                                const char **path, size_t depth )
 {
-	struct list *child;
-	struct component *addme;
-	
-	child = root->childrenIDs;
-	while( child )
-	{
-		addme = get_component( dbenv, (char*)child->data );
-		if( !addme )
-			return 1;
-		
-		/*
-		 * Put this new component at the front of the child list because order
-		 * does not matter
-		 */
-		addme->next = root->children;
-		root->children = addme;
-		if( build_component_sub( dbenv, addme ) )
-			return 1;
-		
-		child = child->next;
-	}
-		
-	return 0;
+    struct list *child;
+    struct component *addme;
+    const char *id;
+    size_t i;
+
+    child = root->childrenIDs;
+    while( child )
+    {
+        id = (const char *)child->data;
+
+        if( depth >= MAX_COMPONENT_DEPTH || !id )
+            return 1;
+
+        for( i = 0; i < depth; i++ )
+        {
+            if( strcmp( path[i], id ) == 0 )
+                return 1;
+        }
+
+        addme = get_component( dbenv, id );
+        if( !addme )
+            return 1;
+
+        /*
+         * Put this new component at the front of the child list because order
+         * does not matter
+         */
+        addme->next = root->children;
+        root->children = addme;
+
+        path[depth] = id;
+
+        if( build_component_sub( dbenv, addme, path, depth + 1 ) )
+            return 1;
+
+        child = child->next;
+    }
+
+    return 0;
 }
 
-static int build_system_sub( struct vpdretriever *dbenv, struct system *root )
+static int build_system_sub( struct vpdretriever *dbenv,
+                             struct system *root )
 {
-	struct list *child;
-	struct component *addme;
-	
-	child = root->childrenIDs;
-	while( child )
-	{
-		addme = get_component( dbenv, (char*)child->data );
-		if( !addme )
-			return 1;
-		
-		/*
-		 * Put this new component at the front of the child list because order
-		 * does not matter
-		 */
-		addme->next = root->children;
-		root->children = addme;
-		if( build_component_sub( dbenv, addme ) )
-			return 1;
-		
-		child = child->next;
-	}
-	
-return 0;
+    struct list *child;
+    struct component *addme;
+    const char *path[MAX_COMPONENT_DEPTH];
+    const char *id;
+
+    child = root->childrenIDs;
+    while( child )
+    {
+        id = (const char *)child->data;
+
+        if( !id )
+            return 1;
+
+        addme = get_component( dbenv, id );
+        if( !addme )
+            return 1;
+
+        /*
+         * Put this new component at the front of the child list because order
+         * does not matter
+         */
+        addme->next = root->children;
+        root->children = addme;
+
+        path[0] = id;
+
+        if( build_component_sub( dbenv, addme, path, 1 ) )
+            return 1;
+
+        child = child->next;
+    }
+
+    return 0;
 }
 
 struct vpdretriever * new_vpdretriever( const char* dir, const char *file )
