@@ -61,7 +61,7 @@ namespace lsvpd
 		mParent.ac = "Parent Node";
 		mParent.humanName = "Parent Node";
 		devSysName.humanName = "Device name from sysFS";
-		devDevTreeName = "Device name from /proc/device-tree";
+		devDevTreeName.dataValue = "Device name from /proc/device-tree";
 
 		scsiDetail.ac = "ZZ";
 		scsiDetail.humanName = "Device Details";
@@ -128,9 +128,9 @@ namespace lsvpd
 		copyToMe( copyMe );
 	}
 
-	Component::Component( const void* packedData )
+	Component::Component( const void* packedData, size_t packedSize )
 	{
-		unpack( packedData );
+		unpack( packedData, packedSize );
 		mLeaves = vector<Component*>( );
 	}
 
@@ -403,11 +403,13 @@ namespace lsvpd
 	 * size claims that we have, then we have a corrupt buffer and we will
 	 * throw an exception.
 	 */
-	void Component::unpack( const void* payload )
+	void Component::unpack( const void* payload, size_t packedSize )
 	{
 		u32 size = 0, netOrder;
 		char* packed = (char*) payload;
 		char* next;
+		char* bufferEnd;
+        char* fieldEnd;
 		string item;
 
 		if( payload == NULL )
@@ -418,235 +420,246 @@ namespace lsvpd
 			 */
 			return;
 		}
+		if( packedSize < sizeof( u32 ) )
+		{
+			goto lderr;
+		}
 
 		// Load the size of the payload. (It is packed in network order)
 		memcpy( &netOrder, payload, sizeof( u32 ) );
 		size = ntohl( netOrder );
 
+		if( size != packedSize )
+		{
+			goto lderr;
+		}
+
+		bufferEnd = packed + packedSize;
+
 		next = packed + sizeof( u32 );
 		mChildren = vector<string>( );
 		mDeviceSpecific = vector<DataItem*>( );
 
-		idNode = DataItem( next );
+		idNode = DataItem( next, packedSize - ( next - packed ) );
 		next += idNode.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		deviceTreeNode = DataItem( next );
+		deviceTreeNode = DataItem( next, packedSize - ( next - packed ) );
 		next += deviceTreeNode.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		sysFsNode = DataItem( next );
+		sysFsNode = DataItem( next, packedSize - ( next - packed ) );
 		next += sysFsNode.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		sysFsLinkTarget = DataItem( next );
+		sysFsLinkTarget = DataItem( next, packedSize - ( next - packed ) );
 		next += sysFsLinkTarget.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		halUDI = DataItem( next );
+		halUDI = DataItem( next, packedSize - ( next - packed ) );
 		next += halUDI.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
 
-		mNetAddr = DataItem( next );
+		mNetAddr = DataItem( next, packedSize - ( next - packed ) );
 		next += mNetAddr.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mDevClass = DataItem( next );
+		mDevClass = DataItem( next, packedSize - ( next - packed ) );
 		next += mDevClass.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mDescription = DataItem( next );
+		mDescription = DataItem( next, packedSize - ( next - packed ) );
 		next += mDescription.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mCDField = DataItem( next );
+		mCDField = DataItem( next, packedSize - ( next - packed ) );
 		next += mCDField.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
 
-		mSerialNumber = DataItem( next );
+		mSerialNumber = DataItem( next, packedSize - ( next - packed ) );
 		next += mSerialNumber.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mPartNumber = DataItem( next );
+		mPartNumber = DataItem( next, packedSize - ( next - packed ) );
 		next += mPartNumber.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mFirmwareLevel = DataItem( next );
+		mFirmwareLevel = DataItem( next, packedSize - ( next - packed ) );
 		next += mFirmwareLevel.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mFirmwareVersion = DataItem( next );
+		mFirmwareVersion = DataItem( next, packedSize - ( next - packed ) );
 		next += mFirmwareVersion.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mFRU = DataItem( next );
+		mFRU = DataItem( next, packedSize - ( next - packed ) );
 		next += mFRU.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mManufacturer = DataItem( next );
+		mManufacturer = DataItem( next, packedSize - ( next - packed ) );
 		next += mManufacturer.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mModel = DataItem( next );
+		mModel = DataItem( next, packedSize - ( next - packed ) );
 		next += mModel.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mManufacturerID = DataItem( next );
+		mManufacturerID = DataItem( next, packedSize - ( next - packed ) );
 		next += mManufacturerID.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mEngChangeLevel = DataItem( next );
+		mEngChangeLevel = DataItem( next, packedSize - ( next - packed ) );
 		next += mEngChangeLevel.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mParent = DataItem( next );
+		mParent = DataItem( next, packedSize - ( next - packed ) );
 		next += mParent.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		devSubsystem = DataItem( next );
+		devSubsystem = DataItem( next, packedSize - ( next - packed ) );
 		next += devSubsystem.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		devDriver = DataItem( next );
+		devDriver = DataItem( next, packedSize - ( next - packed ) );
 		next += devDriver.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		devKernel = DataItem( next );
+		devKernel = DataItem( next, packedSize - ( next - packed ) );
 		next += devKernel.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		devKernelNumber = DataItem( next );
+		devKernelNumber = DataItem( next, packedSize - ( next - packed ) );
 		next += devKernelNumber.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		devSysName = DataItem( next );
+		devSysName = DataItem( next, packedSize - ( next - packed ) );
 		next += devSysName.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		devDevTreeName = DataItem( next );
+		devDevTreeName = DataItem( next, packedSize - ( next - packed ) );
 		next += devDevTreeName.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		devBus = DataItem( next );
+		devBus = DataItem( next, packedSize - ( next - packed ) );
 		next += devBus.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		devBusAddr = DataItem( next );
+		devBusAddr = DataItem( next, packedSize - ( next - packed ) );
 		next += devBusAddr.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mRecordType = DataItem( next );
+		mRecordType = DataItem( next, packedSize - ( next - packed ) );
 		next += mRecordType.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		scsiDetail = DataItem( next );
+		scsiDetail = DataItem( next, packedSize - ( next - packed ) );
 		next += scsiDetail.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		n5 = DataItem( next );
+		n5 = DataItem( next, packedSize - ( next - packed ) );
 		next += n5.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		n6 = DataItem( next );
+		n6 = DataItem( next, packedSize - ( next - packed ) );
 		next += n6.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
 		/* Added - From SCSI fill */
-		plantMfg = DataItem( next );
+		plantMfg = DataItem( next, packedSize - ( next - packed ) );
 		next += plantMfg.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mFeatureCode = DataItem( next );
+		mFeatureCode = DataItem( next, packedSize - ( next - packed ) );
 		next += mFeatureCode.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mKeywordVersion = DataItem( next );
+		mKeywordVersion = DataItem( next, packedSize - ( next - packed ) );
 		next += mKeywordVersion.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mMicroCodeImage = DataItem( next );
+		mMicroCodeImage = DataItem( next, packedSize - ( next - packed ) );
 		next += mMicroCodeImage.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mSecondLocation = DataItem( next );
+		mSecondLocation = DataItem( next, packedSize - ( next - packed ) );
 		next += mSecondLocation.getPackedLength( );
 		if( next > packed + size )
 		{
 			goto lderr;
 		}
-		mPhysicalLocation = DataItem( next );
+		mPhysicalLocation = DataItem( next, packedSize - ( next - packed ) );
 		next += mPhysicalLocation.getPackedLength( );
 		if( next > packed + size )
 		{
@@ -654,116 +667,179 @@ namespace lsvpd
 		}
 
 		// Now onto the vectors, these should go much the same way that the
-		//  packing did.
-		while( next != CHILD_START )
+		// packing did.
+
+		// Find CHILD_START without reading beyond the buffer.
+		while( static_cast<size_t>( bufferEnd - next ) >= CHILD_START.length() + 1 &&
+			(memcmp( next, CHILD_START.c_str(), CHILD_START.length() ) != 0 ||
+				next[CHILD_START.length()] != '\0') )
 		{
 			next++;
-			if( next > packed + size )
+		}
+
+		if( static_cast<size_t>( bufferEnd - next ) < CHILD_START.length() + 1 )
+		{
+			goto lderr;
+		}
+
+		next += CHILD_START.length() + 1;
+
+		// Unpack children.
+		while( true )
+		{
+			if( next >= bufferEnd )
 			{
 				goto lderr;
+			}
+
+			fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+			if( fieldEnd == NULL )
+			{
+				goto lderr;
+			}
+
+			item.assign( next, fieldEnd - next );
+
+			if( item == CHILD_END )
+			{
+				next = fieldEnd + 1;
+				break;
+			}
+
+			if( !item.empty() )
+			{
+				mChildren.push_back( item );
+			}
+
+			next = fieldEnd + 1;
+		}
+
+		// Unpack device-specific data.
+		if( next < bufferEnd )
+		{
+			fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+			if( fieldEnd == NULL )
+			{
+				goto lderr;
+			}
+
+			item.assign( next, fieldEnd - next );
+
+			if( item == DEVICE_START )
+			{
+				next = fieldEnd + 1;
+
+				while( true )
+				{
+					if( next >= bufferEnd )
+					{
+						goto lderr;
+					}
+
+					fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+					if( fieldEnd == NULL )
+					{
+						goto lderr;
+					}
+
+					item.assign( next, fieldEnd - next );
+
+					if( item == DEVICE_END )
+					{
+						next = fieldEnd + 1;
+						break;
+					}
+
+					DataItem* d = new DataItem( next, bufferEnd - next );
+					next += d->getPackedLength();
+					mDeviceSpecific.push_back( d );
+				}
 			}
 		}
 
-		if( next == CHILD_START )
+		// Unpack user data.
+		if( next < bufferEnd )
 		{
-			next += CHILD_START.length( ) + 1;
-			if( next > packed + size )
+			fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+			if( fieldEnd == NULL )
 			{
 				goto lderr;
 			}
-			item = string( (char*)next );
-			while( CHILD_END != item )
+
+			item.assign( next, fieldEnd - next );
+
+			if( item == USER_START )
 			{
-				if( item != string( "" ) )
+				next = fieldEnd + 1;
+
+				while( true )
 				{
-					string child = string( (char*)next );
-					mChildren.push_back( child );
-					next += item.length( );
+					if( next >= bufferEnd )
+					{
+						goto lderr;
+					}
+
+					fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+					if( fieldEnd == NULL )
+					{
+						goto lderr;
+					}
+
+					item.assign( next, fieldEnd - next );
+
+					if( item == USER_END )
+					{
+						next = fieldEnd + 1;
+						break;
+					}
+
+					DataItem* d = new DataItem( next, bufferEnd - next );
+					next += d->getPackedLength();
+					mUserData.push_back( d );
 				}
-				next++;
-				item = string( (char*)next );
 			}
-			next += CHILD_END.length( ) + 1;
 		}
 
-		if( DEVICE_START == next )
+		// Unpack AIX names.
+		if( next < bufferEnd )
 		{
-			next += DEVICE_START.length( ) + 1;
-			if( next > packed + size )
+			fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+			if( fieldEnd == NULL )
 			{
 				goto lderr;
 			}
-			item = string( (char*) next );
-			while( DEVICE_END != item )
-			{
-				DataItem* d = new DataItem( next );
-				if ( d == NULL ) {
-					VpdException ve( "Out of memory." );
-					throw ve;
-				}
-				next += d->getPackedLength( );
-				if( next > packed + size )
-				{
-					delete ( d );
-					goto lderr;
-				}
-				mDeviceSpecific.push_back( d );
-				item = string( (char*)next );
-			}
 
-			next += DEVICE_END.length( ) + 1;
-		}
+			item.assign( next, fieldEnd - next );
 
-		if( USER_START == next )
-		{
-			next += USER_START.length( ) + 1;
-			if( next > packed + size )
+			if( item == AX_START )
 			{
-				goto lderr;
-			}
-			item = string( (char*) next );
-			while( USER_END != item )
-			{
-				DataItem* d = new DataItem( next );
-				if ( d == NULL ) {
-					VpdException ve( "Out of memory." );
-					throw ve;
-				}
-				next += d->getPackedLength( );
-				if( next > packed + size )
-				{
-					delete ( d );
-					goto lderr;
-				}
-				mUserData.push_back( d );
-				item = string( (char*)next );
-			}
-			next += USER_END.length( ) + 1;
-		}
+				next = fieldEnd + 1;
 
-		if( AX_START == next )
-		{
-			next += AX_START.length( ) + 1;
-			if( next > packed + size )
-			{
-				goto lderr;
-			}
-			item = string( (char*) next );
-			while( AX_END != item )
-			{
-				DataItem* d = new DataItem( next );
-				if ( d == NULL ) {
-					VpdException ve( "Out of memory." );
-					throw ve;
-                                }
-				next += d->getPackedLength( );
-				if( next > packed + size )
+				while( true )
 				{
-					delete ( d );
-					goto lderr;
+					if( next >= bufferEnd )
+					{
+						goto lderr;
+					}
+
+					fieldEnd = (char*)memchr( next, '\0', bufferEnd - next );
+					if( fieldEnd == NULL )
+					{
+						goto lderr;
+					}
+
+					item.assign( next, fieldEnd - next );
+
+					if( item == AX_END )
+					{
+						next = fieldEnd + 1;
+						break;
+					}
+
+					DataItem* d = new DataItem( next, bufferEnd - next );
+					next += d->getPackedLength();
+					mAIXNames.push_back( d );
 				}
-				mAIXNames.push_back( d );
-				item = string( (char*)next );
 			}
 		}
 

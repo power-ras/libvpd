@@ -28,6 +28,7 @@
 
 #include <libvpd-2/dataitem.hpp>
 #include <libvpd-2/debug.hpp>
+#include <libvpd-2/vpdexception.hpp>
 
 #include <cstring> // for memcpy
 #include <ctype.h> // for isspace
@@ -248,14 +249,52 @@ namespace lsvpd
 	 * Also like the like-named method within Component, this method loads this
 	 * DataItem object from the provided data buffer.
 	 */
-	void DataItem::unpack( const void * data )
+	void DataItem::unpack( const void * data, size_t size )
 	{
-		char * buf = (char*) data;
-		ac = buf;
-		buf += ( ac.length( ) + 1 );
-		humanName = buf;
-		buf += ( humanName.length( ) + 1 );
-		dataValue = buf;
+		const char *buf;
+		const char *fieldEnd;
+		size_t remaining = size;
+		size_t fieldLength;
+
+		if ( data == NULL )
+		{
+			throw VpdException( "DataItem.unpack(): NULL buffer." );
+		}
+
+		buf = static_cast<const char *>( data );
+
+		fieldEnd = static_cast<const char *>(
+			memchr( buf, '\0', remaining ) );
+		if ( fieldEnd == NULL )
+		{
+			throw VpdException( "DataItem.unpack(): Invalid acronym field." );
+		}
+		fieldLength = fieldEnd - buf;
+		ac.assign( buf, fieldLength );
+		remaining -= fieldLength + 1;
+		buf = fieldEnd + 1;
+
+		fieldEnd = static_cast<const char *>(
+			memchr( buf, '\0', remaining ) );
+		if ( fieldEnd == NULL )
+		{
+			throw VpdException( "DataItem.unpack(): Invalid human name field." );
+		}
+		fieldLength = fieldEnd - buf;
+		humanName.assign( buf, fieldLength );
+		remaining -= fieldLength + 1;
+		buf = fieldEnd + 1;
+
+		fieldEnd = static_cast<const char *>(
+			memchr( buf, '\0', remaining ) );
+		if ( fieldEnd == NULL )
+		{
+			throw VpdException( "DataItem.unpack(): Invalid data value field." );
+		}
+		fieldLength = fieldEnd - buf;
+		dataValue.assign( buf, fieldLength );
+
+		packedLength = (fieldEnd + 1) - static_cast<const char *>( data );
 	}
 
 	/*

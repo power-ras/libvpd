@@ -26,6 +26,7 @@
 #include <string>
 #include <vector>
 #include <iostream>
+#include <cstddef>
 
 #include <libvpd-2/dataitem.hpp>
 #include <libvpd-2/component.hpp>
@@ -103,7 +104,7 @@ namespace lsvpd
 			static const string ID;
 
 			System();
-			System( const void* packedData );
+			System( const void* packedData, size_t packedSize );
 			~System( );
 
 			// These methods contain the logic to pack and unpack this object
@@ -112,7 +113,7 @@ namespace lsvpd
 			// appropriate delete.  unpack will not do any memory management,
 			// the consumer will be expected to new the appropriate memory
 			// and free it when unpack finishes.
-			void unpack( const void* packed );
+			void unpack( const void* payload, size_t packedSize );
 
 			unsigned int pack( void** buffer );
 
